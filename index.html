@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SЮША КОTЭ — MAGIC CHRISTMAS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#f0c56a;--cream:#fff3dc;--red:#a8172f}
+*{box-sizing:border-box;margin:0}
+body{background:#07112b radial-gradient(ellipse at 50% 0,#1b2f66,#07112b 65%) fixed;color:var(--cream);font:17px/1.7 Nunito,sans-serif;text-align:center;overflow-x:hidden}
+h1,h2{font-family:"Cormorant Garamond",serif;font-size:clamp(2rem,7vw,3.8rem);line-height:1.15;color:var(--gold);text-shadow:0 0 24px #f0c56a66}
+section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:64px 16px;position:relative}
+.hide{display:none!important}
+.in{animation:in 1.4s ease both}@keyframes in{from{opacity:0;transform:scale(1.06);filter:blur(8px)}}
+button{font:700 1.05rem Nunito,sans-serif;cursor:pointer}
+.btn{background:linear-gradient(#ffe3a0,#d9a441);color:#3a1d05;border:0;border-radius:40px;padding:14px 30px;box-shadow:0 0 30px #f0c56a77}
+.btn:hover{filter:brightness(1.1)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#box{width:min(100%,520px);height:min(52vh,440px);touch-action:none;cursor:grab}
+.cats{display:flex;justify-content:center;align-items:flex-end;gap:2vw;width:100%;max-width:760px}
+.cat{width:31%;max-width:210px;background:none;border:0;color:var(--cream);position:relative}
+.cat svg{width:100%;overflow:visible;display:block}
+.cat small{display:block;font:400 .8rem/1.3 Nunito,sans-serif}
+.tail{transform-origin:145px 175px;animation:tail 2.8s ease-in-out infinite alternate}@keyframes tail{to{transform:rotate(18deg)}}
+.head{transform-origin:100px 125px;transition:transform .7s}
+.tilt .head{transform:rotate(9deg)}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.paw{transition:transform .4s}.play .paw{transform:translate(14px,-28px)}
+.jump svg{animation:jump .8s}@keyframes jump{40%{transform:translateY(-28px)}}
+.say{position:absolute;top:-22px;left:50%;translate:-50%;background:var(--cream);color:#3a1d05;border-radius:20px;padding:2px 14px;white-space:nowrap}
+.letter{max-width:660px;border:1px solid #f0c56a88;border-radius:200px 200px 16px 16px;padding:64px 24px 32px;background:#0c1a40cc;box-shadow:0 0 60px #f0c56a33}
+.letter p{margin-top:16px;font:500 1.35rem/1.55 "Cormorant Garamond",serif}
+#tree{width:min(100%,430px)}
+.ball{cursor:pointer}.ball:hover{filter:brightness(1.4)}
+.light{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}
+#wishText{min-height:3em;font-family:"Cormorant Garamond",serif;font-size:1.5rem}
+#star{font-size:110px;line-height:1;color:var(--gold);transition:1s;text-shadow:0 0 20px var(--gold)}
+#star.on{transform:scale(1.4) rotate(72deg);text-shadow:0 0 30px #fff,0 0 90px var(--gold)}
+#panel{position:fixed;z-index:9;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:center;background:#07112bcc;border:1px solid #f0c56a55;border-radius:30px;padding:4px 12px}
+#panel button{background:none;border:0;color:var(--cream);font-size:.85rem}
+#panel input{width:70px;accent-color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="panel"><button id="mus">♫ Музыка: выкл</button><input id="vol" type="range" min="0" max="100" value="50" aria-label="Громкость"><button id="sfx">Звуки: вкл</button></div>
+
+<section id="s1">
+<h1>Для тебя приготовлено<br>кое-что особенное...</h1>
+<p>sюша коtэ, этот маленький новогодний мир создан специально для тебя ❤️</p>
+<button class="btn" id="enter">Открыть волшебство ✨</button>
+</section>
+
+<section id="s2" class="hide">
+<h2 id="hint">Кажется, внутри спрятано кое-что особенное...</h2>
+<div id="box" aria-label="Подарочная коробка, её можно вращать"></div>
+<button class="btn" id="open">Открыть подарок 🎁</button>
+<div class="cats" id="cats1"></div>
+</section>
+
+<div id="s3" class="hide">
+<section>
+<div class="letter">
+<h2>С НОВЫМ 2027 ГОДОМ, sюша коtэ! ❤️</h2>
+<p>Пусть этот год будет наполнен счастьем, теплом, улыбками и самыми невероятными моментами!</p>
+<p>Желаю, чтобы каждый день приносил что-то хорошее, чтобы мечты постепенно становились реальностью, а рядом всегда были люди, с которыми можно разделить самые счастливые моменты.</p>
+<p>Пусть в жизни будет побольше радости, приятных сюрпризов, уютных вечеров, исполнения желаний и, конечно же, пушистого счастья!</p>
+<p>Пусть все котики будут здоровыми, довольными и счастливыми, а каждый день будет таким же милым, как маленький котёнок! 🐱</p>
+<p>С Новым годом! Пусть он будет по-настоящему волшебным! ✨</p>
+</div>
+<p>Листай вниз, там ёлка ↓</p>
+</section>
+<section>
+<h2>Нажми на игрушку</h2>
+<svg id="tree" viewBox="0 0 300 380"></svg>
+<p id="wishText" aria-live="polite">В каждом шарике спрятано пожелание</p>
+<div class="cats" id="cats2"></div>
+</section>
+<section>
+<h2>А теперь самое главное...</h2>
+<div id="star">★</div>
+<button class="btn" id="wish">Загадать желание ⭐</button>
+<h2 id="final" class="hide">Пусть твоё самое заветное желание обязательно исполнится! ❤️</h2>
+<div class="cats hide" id="cats3"></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),R=Math.random;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lite=calm||(navigator.hardwareConcurrency||8)<=4;
+
+/* Звук: всё синтезируется в браузере */
+let ac,master,musicOn=false,sound=true,timer,step=0;
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=$('#vol').value/100;master.connect(ac.destination)}ac.resume()}
+function tone(f,d,v=.15,type='sine',t=0,to){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(v,s+.03);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d)}
+const fx=(...a)=>sound&&tone(...a);
+/* «Тихая ночь» (1818): [MIDI-нота, доли] */
+const song=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,3]];
+function play(){const[n,b]=song[step++%song.length],f=440*2**((n-69)/12);tone(f,b*.9,.12);tone(f*2,b*.5,.04);tone(f/2,b*.8,.05,'triangle');timer=setTimeout(play,b*550)}
+function music(on){audio();musicOn=on;clearTimeout(timer);if(on)play();$('#mus').textContent='♫ Музыка: '+(on?'вкл':'выкл')}
+$('#mus').onclick=()=>music(!musicOn);
+$('#vol').oninput=e=>{audio();master.gain.value=e.target.value/100};
+$('#sfx').onclick=e=>{sound=!sound;e.target.textContent='Звуки: '+(sound?'вкл':'выкл')};
+
+/* Снег, частицы, конфетти, салют */
+const cv=$('#fx'),c=cv.getContext('2d');let W,H,parts=[];
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener('resize',size);
+const snow=Array.from({length:lite?60:160},()=>({x:R(),y:R(),r:R()*2.4+.6}));
+function burst(x,y,n,paper){for(let i=0;i<(lite?n/2:n);i++){const a=R()*7,s=R()*7+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(paper?4:0),l:90+R()*50,p:paper,col:paper?['#f0c56a','#e0324f','#fff3dc','#5fb8a0'][i%4]:'#ffd978'})}}
+(function draw(t){c.clearRect(0,0,W,H);c.fillStyle='#fff';c.globalAlpha=.8;for(const s of snow){if(!calm){s.y=(s.y+s.r*.0005)%1}c.beginPath();c.arc(s.x*W+Math.sin(t/1400+s.r*9)*14,s.y*H,s.r,0,7);c.fill()}
+parts=parts.filter(p=>p.l-->0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.vx*=.98;c.globalAlpha=Math.min(1,p.l/40);c.fillStyle=p.col;c.fillRect(p.x,p.y,p.p?8:3,p.p?5:3)}requestAnimationFrame(draw)})(0);
+
+/* Котики */
+const kinds={
+exotic:{name:'Экзот Персик',fur:'#e9a65c',light:'#ffe6c4',eye:'#c96a12',say:'Мрр! Это мне?'},
+fold:{name:'Вислоушка Дымка',fur:'#96a0b4',light:'#dfe4ee',eye:'#d68a1c',say:'Мяу! С праздником!'},
+sphynx:{name:'Сфинкс Зефир',fur:'#dba79c',light:'#f1cbc1',eye:'#3f9fc4',say:'Мур! Согрей меня'}};
+function cat(k){const o=kinds[k],s=k=='sphynx';
+const ears={exotic:`<path d="M48 70Q42 35 62 32Q78 40 83 52M152 70Q158 35 138 32Q122 40 117 52" fill="${o.fur}"/>`,
+fold:`<path d="M46 72Q40 38 84 48Q70 68 46 72M154 72Q160 38 116 48Q130 68 154 72" fill="${o.fur}" stroke="#6d768a" stroke-width="3"/>`,
+sphynx:`<path d="M62 78L14 4Q68 12 92 52M138 78L186 4Q132 12 108 52" fill="${o.fur}"/><path d="M62 66L30 20Q65 26 80 52M138 66L170 20Q135 26 120 52" fill="#c97f7b"/>`}[k];
+const eye=x=>`<g class="eye"><ellipse cx="${x}" cy="95" rx="15" ry="${s?12:16}" fill="${o.eye}"/><ellipse cx="${x}" cy="95" rx="7" ry="12" fill="#1a0d08"/><circle cx="${x+5}" cy="89" r="4" fill="#fff"/></g>`;
+const fuzz=s?'':'stroke-dasharray="1 4" stroke-linecap="round" stroke-width="7"';
+return `<svg viewBox="0 0 200 220" aria-hidden="true"><ellipse cx="100" cy="208" rx="72" ry="9" fill="#0006"/>
+<path class="tail" d="M140 185Q205 185 180 120" fill="none" stroke="${o.fur}" stroke-width="${s?10:25}" stroke-linecap="round"/>
+<ellipse cx="100" cy="165" rx="${s?42:57}" ry="45" fill="${o.fur}" stroke="${o.fur}" ${fuzz}/>
+<ellipse cx="100" cy="172" rx="26" ry="32" fill="${o.light}"/>
+<g class="head">${ears}
+<ellipse cx="100" cy="95" rx="${s?48:64}" ry="${s?48:54}" fill="${o.fur}" stroke="${o.fur}" ${fuzz}/>
+${s?'<path d="M80 58q20 9 40 0M84 67q16 7 32 0M91 75q9 4 18 0M70 180q10 8 4 18" fill="none" stroke="#b0736d" stroke-width="2"/>':''}
+${eye(76)}${eye(124)}
+<ellipse cx="100" cy="${k=='exotic'?117:122}" rx="24" ry="15" fill="${o.light}"/>
+<path d="M94 ${k=='exotic'?108:112}h12l-6 7zM100 119q-4 11-13 5M100 119q4 11 13 5" fill="#c4606a" stroke="#7a3b3b" stroke-width="2"/>
+<path d="M68 116L28 110M68 124L30 130M132 116l40-6M132 124l38 6" stroke="#fff8" stroke-width="${s?0:1.5}"/></g>
+<path d="M62 145Q100 165 138 145" fill="none" stroke="#a8172f" stroke-width="9"/><circle cx="100" cy="158" r="9" fill="#f0c56a"/>
+<ellipse cx="74" cy="204" rx="17" ry="12" fill="${o.light}"/><ellipse class="paw" cx="126" cy="204" rx="17" ry="12" fill="${o.light}"/></svg>`}
+function addCats(id,captions){Object.keys(kinds).forEach((k,i)=>{const b=document.createElement('button');b.className='cat';b.innerHTML=cat(k)+`<small>${kinds[k].name}<br>${captions[i]}</small>`;b.onclick=()=>{audio();fx(520,.6,.12,'sawtooth',0,800);fx(800,.5,.08,'triangle',.25,430);react(b,kinds[k].say)};$(id).append(b)})}
+function react(b,text){b.classList.add('jump','play');let s=document.createElement('span');s.className='say';s.textContent=text;b.querySelector('.say')?.remove();if(text)b.append(s);setTimeout(()=>{b.classList.remove('jump','play');s.remove()},1500)}
+addCats('#cats1',['сторожит подарок','охотится на ленточку','притворяется, что ни при чём']);
+addCats('#cats2',['уже лежит под ёлкой','трогает игрушку','греется у гирлянды']);
+addCats('#cats3',['мурчит','машет лапкой','обнимает взглядом']);
+setInterval(()=>{const a=document.querySelectorAll('.cat'),b=a[R()*a.length|0];b.classList.toggle(R()<.6?'tilt':'play')},1800);
+
+/* 3D-подарок */
+let opening=0,lid,bow,tails,glow;
+try{
+const el=$('#box'),r=new THREE.WebGLRenderer({antialias:!lite,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,lite?1:2));el.append(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,100),g=new THREE.Group();scene.add(g,new THREE.HemisphereLight(0xbfd0ff,0x30101a,.8));
+const sun=new THREE.DirectionalLight(0xfff0d0,.8);sun.position.set(3,5,4);scene.add(sun);
+const mat=(color,s)=>new THREE.MeshPhongMaterial({color,shininess:s,specular:0x777777});
+const red=mat(0xa8172f,60),gold=mat(0xd9a441,120);gold.emissive.set(0x3a2604);
+const add=(p,w,h,d,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+add(g,2,1.6,2,red,0,-.3);add(g,.34,1.61,2.03,gold,0,-.3);add(g,2.03,1.61,.34,gold,0,-.3);
+lid=new THREE.Group();g.add(lid);lid.position.y=.65;add(lid,2.18,.34,2.18,red);add(lid,.36,.36,2.2,gold);add(lid,2.2,.36,.36,gold);
+bow=new THREE.Group();bow.position.y=.42;lid.add(bow);
+for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.32,.085,12,40),gold),a=i*Math.PI/3;t.position.set(Math.cos(a)*.3,i%2*.08,Math.sin(a)*.3);t.rotation.set(0,-a,.4);t.scale.y=.6;bow.add(t)}
+bow.add(new THREE.Mesh(new THREE.SphereGeometry(.18,20,16),gold));
+tails=[add(lid,.2,.04,.8,gold,.35,.2,.6),add(lid,.8,.04,.2,gold,-.6,.2,-.3)];
+glow=new THREE.PointLight(0xffd36b,0,8);glow.position.y=.6;g.add(glow);
+const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w)return;r.setSize(w,h,false);r.domElement.style.cssText='width:100%;height:100%';cam.aspect=w/h;cam.updateProjectionMatrix()};
+addEventListener('resize',fit);
+let rx=.25,ry=.6,drag=null,z=12;
+el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
+el.onpointerup=el.onpointercancel=()=>drag=null;
+el.onpointermove=e=>{if(drag){ry+=(e.clientX-drag[0])*.01;rx=Math.max(-.4,Math.min(1,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]}else if(e.pointerType=='mouse'){ry+=e.movementX*.002}if(R()<.3){burst(e.clientX,e.clientY,4)}};
+let shown=false;
+(function loop(t){requestAnimationFrame(loop);if($('#s2').classList.contains('hide'))return;if(!shown){fit();shown=true}
+if(!drag&&!calm&&!opening)ry+=.004;
+z+=((opening?8.5:7)-z)*.025;cam.position.set(0,1.6,z);cam.lookAt(0,.4,0);
+g.rotation.set(rx,ry,0);g.position.y=calm?0:Math.sin(t/900)*.1;
+if(opening){const p=Math.min(1,(t-opening)/2600),q=Math.max(0,p*1.6-.6);bow.scale.setScalar(1+Math.sin(Math.min(1,p*2.5)*3.14)*.3);tails.forEach(o=>{o.position.y=.2-Math.min(1,p*2)*1.3;o.rotation.x=p*2});lid.position.y=.65+q*1.7;lid.rotation.z=q*.6;lid.position.x=-q*.8;glow.intensity=q*5}
+r.render(scene,cam)})(0);
+}catch(e){$('#box').innerHTML='<div style="font-size:160px;padding-top:60px">🎁</div>'}
+
+/* Сценарий */
+$('#enter').onclick=()=>{music(true);$('#s1').classList.add('hide');$('#s2').classList.remove('hide');$('#s2').classList.add('in');scrollTo(0,0)};
+$('#open').onclick=e=>{e.target.disabled=true;opening=performance.now();$('#hint').textContent='Волшебство начинается ✨';
+[523,659,784,1047,1319].forEach((f,i)=>fx(f,1,.14,'sine',i*.18));
+document.querySelectorAll('#cats1 .cat').forEach((b,i)=>setTimeout(()=>react(b,['Ого!','Мяу!','Ух ты!'][i]),900+i*200));
+setTimeout(()=>{const b=$('#box').getBoundingClientRect();burst(b.x+b.width/2,b.y+b.height/2,220,true)},1400);
+setTimeout(()=>{$('#s2').classList.add('hide');$('#s3').classList.remove('hide');$('#s3').classList.add('in');scrollTo(0,0);burst(W/2,H/3,160,true)},3600)};
+
+/* Ёлка */
+(function(){let s='<rect x="135" y="325" width="30" height="45" fill="#5a3418"/>';
+[[40,130,60],[90,200,85],[145,270,110],[205,335,135]].forEach(([top,bot,w])=>{s+=`<path d="M150 ${top}L${150+w} ${bot}Q150 ${bot+22} ${150-w} ${bot}Z" fill="#14553d"/>`;
+for(let i=0;i<150;i++){const y=R(),x=150+(R()*2-1)*w*y,yy=top+(bot-top)*y;s+=`<path d="M${x} ${yy}l${R()*12-6} ${R()*9+2}" stroke="${R()<.5?'#2b8a60':'#0d3b2b'}" stroke-width="2"/>`}});
+for(let i=0;i<34;i++){const y=70+i*7.6,w=(y-30)*.34;s+=`<circle class="light" style="animation-delay:-${R()*2}s" cx="${150+Math.sin(i*2.4)*w}" cy="${y}" r="3.5" fill="#ffe28a"/>`}
+[[150,95],[125,150],[178,165],[105,220],[160,225],[205,245],[80,295],[140,285],[195,305],[240,318]].forEach(([x,y],i)=>s+=`<circle class="ball" tabindex="0" role="button" aria-label="Пожелание ${i+1}" data-i="${i}" cx="${x}" cy="${y}" r="12" fill="${i%2?'#d9a441':'#c51f3c'}" stroke="#fff6" stroke-width="2"/>`);
+s+='<text x="150" y="52" text-anchor="middle" font-size="48" fill="#ffd978">★</text>';
+const t=$('#tree');t.innerHTML=s;
+const wishes=['Крепкого здоровья!','Пусть мечты сбываются','Много поводов улыбаться','Уютных вечеров','Приятных сюрпризов','Удачи в каждом деле','Тёплых объятий','Интересных путешествий','Спокойствия на душе','Пушистого счастья 🐾'];
+const pick=e=>{const i=e.target.dataset.i;if(i===undefined)return;audio();fx(1047+i*60,.8);$('#wishText').textContent=wishes[i];burst(e.target.getBoundingClientRect().x,e.target.getBoundingClientRect().y,25)};
+t.onclick=pick;t.onkeydown=e=>{if(e.key=='Enter')pick(e)}})();
+
+/* Желание */
+$('#wish').onclick=()=>{audio();$('#star').classList.add('on');$('#final').classList.remove('hide');$('#cats3').classList.remove('hide');
+for(let i=0;i<7;i++)setTimeout(()=>{burst(W*(.15+R()*.7),H*(.15+R()*.4),90);fx(300+R()*500,.5,.1,'triangle',0,1200)},i*450)};
+</script>
+</body>
+</html>
